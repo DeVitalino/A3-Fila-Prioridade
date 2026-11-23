@@ -4,6 +4,7 @@ from dominio.cliente import Cliente
 from dominio.evento_fila import EventoFila, TipoEvento
 from dominio.guiche import Guiche
 from dominio.heap_binario import HeapBinario
+import random
 
 
 class ServicoFila:
@@ -29,17 +30,13 @@ class ServicoFila:
         if idade is None:
             # Gerar idade compatível com a categoria
             if categoria == Categoria.NIVEL_4:
-                import random
-                idade = random.randint(80, 95)
+                    idade = random.randint(80, 95)
             elif categoria == Categoria.NIVEL_3:
-                import random
-                idade = random.randint(60, 79)
+                    idade = random.randint(60, 79)
             elif categoria == Categoria.NIVEL_2:
-                import random
-                idade = random.randint(18, 70)
+                    idade = random.randint(18, 70)
             else:  # NIVEL_1
-                import random
-                idade = random.randint(18, 59)
+                    idade = random.randint(18, 59)
         
         cliente = self._entrar_na_fila(categoria, tipo_servico, idade)
         self._chamar_proximos()
@@ -221,17 +218,9 @@ class ServicoFila:
     def fila_por_chegada(self):
         """
         Retorna fila na ordem de chegada (cronológica).
-        Mostra apenas clientes que ainda estão aguardando.
+        Mostra apenas clientes que estão aguardando no heap.
         """
-        # IDs dos clientes que já foram atendidos
-        atendidos_ids = {a.cliente.id_cliente for a in self.repo_atendimentos.listar()}
-        
-        # Filtrar apenas os que ainda estão na fila
-        aguardando = [c for c in self.repo_clientes.listar() 
-                      if c.id_cliente not in atendidos_ids]
-        
-        # Ordenar por ID (ordem de chegada)
-        return sorted(aguardando, key=lambda c: c.id_cliente)
+        return sorted(self.heap.itens(), key=lambda c: c.minuto_chegada)
 
     def tamanho_fila(self):
         return self.heap.tamanho()

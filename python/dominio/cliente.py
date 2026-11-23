@@ -38,41 +38,27 @@ class Cliente:
         self.pontuacao_atual = self.pontuacao_inicial * (1.6 ** periodos)
         return self.pontuacao_atual
 
-    @property
-    def prioridade_efetiva(self):
-        """
-        Compatibilidade com código legado.
-        Retorna a pontuação atual (quanto menor, maior prioridade).
-        """
-        from dominio.categoria import Categoria
-        
-        if self.categoria == Categoria.NIVEL_4:
-            return float('-inf')
-        return -self.pontuacao_atual  # Negativo para ordenação correta
-
-    @prioridade_efetiva.setter
-    def prioridade_efetiva(self, valor):
-        """Setter para compatibilidade com código legado."""
-        if self.categoria.value != -1:  # Não atualiza NIVEL_4
-            self.pontuacao_atual = -valor
-
     def chave(self):
         """
         Chave de ordenação para o heap (min-heap).
-        Tupla: (prioridade_invertida, id_cliente)
         
         Para min-heap funcionar corretamente:
         - Menor valor = maior prioridade
-        - NIVEL_4 precisa ter o MENOR valor possível
-        - Empate resolvido por ordem de chegada (id_cliente)
+        - NIVEL_4 tem valor -inf (sempre primeiro)
+        - Outros níveis: negativo da pontuação (quanto maior a pontuação, menor o valor)
+        
+        A inversão (-pontuacao_atual) é intencional:
+        - Aging aumenta pontuacao_atual (1 → 1.6 → 2.56)
+        - Negativo: -1 → -1.6 → -2.56 (valores decrescentes)
+        - Min-heap: -2.56 < -1.6 < -1 (correto!)
+        
+        Desempate: ordem de chegada (id_cliente menor = chegou primeiro)
         """
         from dominio.categoria import Categoria
         
         if self.categoria == Categoria.NIVEL_4:
-            # Menor valor possível = sempre primeiro
             return (float('-inf'), self.id_cliente)
         
-        # Negativo da pontuação: quanto MAIOR a pontuação, MENOR o valor (maior prioridade)
         return (-self.pontuacao_atual, self.id_cliente)
 
     def __repr__(self):

@@ -30,3 +30,7 @@ Thumbs.db
 BancoDadosA3/logs.sql
 BancoDadosA3/logsA3.sql
 *.sql.bak
+
+# Logs temporários
+python/streamlit.log
+*.log
